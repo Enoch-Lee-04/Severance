@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             4: { progress: 0, max: 30 },
             5: { progress: 0, max: 30 }
         },
+        fileCompleteTriggered: false,
         gridColumns: 0,
         gridNumbers: []
     };
@@ -128,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Reset game state
         gameState.completedNumbers = 0;
+        gameState.fileCompleteTriggered = false;
         gameState.selectedNumbers = [];
         gameState.activeBin = 1;
         
@@ -551,9 +553,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Clear selection
                     gameState.selectedNumbers = [];
                     
-                    // Update progress
-                    updateProgress();
-                    
                     // Update UI
                     updateSelectionStatus();
                 }
@@ -644,6 +643,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Increment completed numbers
         gameState.completedNumbers++;
+        updateProgress();
     }
     
     // Update a bin's progress display
@@ -658,40 +658,19 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Update overall progress
     function updateProgress() {
-        // Calculate percentage based on visible grid numbers that are processed
-        // This way, users can still complete the task even with an "infinite" grid
-        let visibleTotal = 0;
-        let visibleCompleted = 0;
-        
-        gameState.gridNumbers.forEach(number => {
-            // Check if element is at least partially visible in viewport
-            const rect = number.getBoundingClientRect();
-            const isInViewport = (
-                rect.top <= (window.innerHeight || document.documentElement.clientHeight) &&
-                rect.left <= (window.innerWidth || document.documentElement.clientWidth) &&
-                rect.bottom >= 0 &&
-                rect.right >= 0
-            );
-            
-            if (isInViewport) {
-                visibleTotal++;
-                if (number.style.visibility === 'hidden') {
-                    visibleCompleted++;
-                }
-            }
-        });
-        
-        // Use visible numbers as the basis for completion percentage
-        // If no visible numbers, fall back to overall count with a minimum threshold
-        const percentage = visibleTotal > 0 ? 
-            Math.floor((visibleCompleted / visibleTotal) * 100) : 
-            Math.floor((gameState.completedNumbers / Math.min(500, gameState.totalNumbers)) * 100);
-        
+        let totalProgress = 0;
+        let totalMax = 0;
+        for (let bin = 1; bin <= 5; bin++) {
+            totalProgress += gameState.bins[bin].progress;
+            totalMax += gameState.bins[bin].max;
+        }
+        const percentage = Math.min(100, Math.floor((totalProgress / totalMax) * 100));
+
         completionPercentage.textContent = `${percentage}% Complete`;
         mainProgress.style.width = `${percentage}%`;
-        
-        // Check if the file is complete (visible area is processed)
-        if (percentage >= 100) {
+
+        if (percentage >= 100 && !gameState.fileCompleteTriggered) {
+            gameState.fileCompleteTriggered = true;
             setTimeout(() => {
                 alert('File processing complete! Praise Kier!');
                 initGame();
@@ -716,14 +695,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     
     // Welcome screen functionality
+    let welcomeTimeouts = [];
+
+    function clearWelcomeTimeouts() {
+        welcomeTimeouts.forEach(clearTimeout);
+        welcomeTimeouts = [];
+    }
+
+    function finishWelcome() {
+        clearWelcomeTimeouts();
+        document.getElementById('welcome-container').style.display = 'none';
+        mainContainer.style.display = 'block';
+    }
+
     function showWelcomeScreen(firstName, lastName) {
         const welcomeContainer = document.getElementById('welcome-container');
         const typingText = document.getElementById('typing-text');
-        const mainContent = document.getElementById('main-content');
-        const loginContainer = document.getElementById('login-container');
+        const skipButton = document.getElementById('welcome-skip-btn');
         
         // Prepare welcome message first
         const welcomeMessage = `Welcome to Lumon ${firstName} ${lastName.charAt(0)}. You will be working as part of Lumon's Macrodata Refinement department. The work you'll be doing is mysterious and important. Good luck and praise Kier!`;
+        
+        clearWelcomeTimeouts();
+        skipButton.onclick = finishWelcome;
         
         // Reset typing text
         typingText.textContent = '';
@@ -748,12 +742,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     charIndex++;
                     const pause = (charIndex % (Math.floor(Math.random() * 10) + 5) === 0) ? 
                         Math.random() * 90 + 100 : typingSpeed;
-                    setTimeout(continueTyping, pause);
+                    welcomeTimeouts.push(setTimeout(continueTyping, pause));
                 } else {
-                    setTimeout(() => {
-                        welcomeContainer.style.display = 'none';
-                        mainContainer.style.display = 'block';
-                    }, 3000);
+                    welcomeTimeouts.push(setTimeout(finishWelcome, 3000));
                 }
             };
             

@@ -74,6 +74,7 @@ body {
     justify-content: space-between;
     overflow: hidden;
     margin-top: 20px;
+    padding-right: 210px;
 }
 
 .progress-bar {
@@ -91,10 +92,10 @@ body {
     font-weight: bold;
     -webkit-text-fill-color: transparent;
     -webkit-text-stroke: 1px rgb(172, 255, 255);
-    position: fixed;
-    right: 250px;
+    position: relative;
     z-index: 2;
-    margin-right: 20px;
+    margin-left: auto;
+    margin-right: 10px;
     mix-blend-mode: difference;
 }
 
@@ -599,5 +600,24 @@ body {
 
 @keyframes typing {
     to { --typing-width: 100%; }
+}
+
+.welcome-skip-btn {
+    margin-top: 20px;
+    padding: 12px 32px;
+    font-size: 18px;
+    background-color: transparent;
+    color: rgb(172, 255, 255);
+    border: 2px solid rgb(172, 255, 255);
+    cursor: pointer;
+    font-family: monospace;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.welcome-skip-btn:hover {
+    background-color: rgb(172, 255, 255);
+    color: #001;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
 }
 
