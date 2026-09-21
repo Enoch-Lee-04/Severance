@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "start": "npx --yes serve ."
+  },
   "dependencies": {
     "@vercel/analytics": "^1.5.0"
   }
