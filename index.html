@@ -2,122 +2,184 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#010409">
+    <meta name="description" content="A fan-made Macrodata Refinement simulator inspired by Severance.">
     <title>Severance - MDR Task</title>
-    <link rel="stylesheet" href="/src/css/styles.css">
+    <link rel="preload" href="public/fonts/nunito/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="src/css/styles.css">
     <!-- Vercel Analytics -->
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="module" src="src/js/script.js"></script>
 </head>
 <body>
-    <!-- Login Page -->
-    <div class="login-container" id="login-container">
-        <div class="login-logo-container">
-            <img src="public/images/Severance-Lumon-Logo-removebg-preview.png" alt="LUMON" class="login-logo">
-        </div>
-        <div class="login-form">
-            <div class="login-welcome">Welcome to Lumon Industries</div>
-            <input type="text" id="firstName" placeholder="First Name" required>
-            <input type="text" id="lastName" placeholder="Last Name" required>
-            <button class="login-button" id="login-button">Begin Work</button>
-        </div>
-    </div>
+    <div class="bezel">
+        <main class="crt" id="crt">
 
-    <!-- Welcome Screen -->
-    <div class="welcome-container" id="welcome-container">
-        <div class="welcome-message">
-            <div class="typing-text" id="typing-text"></div>
-        </div>
-        <button class="welcome-skip-btn" id="welcome-skip-btn">Skip</button>
-    </div>
+            <!-- Login -->
+            <section class="screen login-screen" id="login-screen">
+                <div class="login-card">
+                    <div class="logo-glow login-logo"><div class="lumon-logo" role="img" aria-label="Lumon"></div></div>
+                    <h1 class="login-welcome" id="login-welcome">Welcome to Lumon Industries</h1>
+                    <form class="login-form" id="login-form" novalidate>
+                        <div class="login-fields" id="login-fields">
+                            <input type="text" id="first-name" placeholder="First Name" autocomplete="given-name" maxlength="24" aria-label="First name">
+                            <input type="text" id="last-name" placeholder="Last Name" autocomplete="family-name" maxlength="24" aria-label="Last name">
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="login-button">Begin Work</button>
+                        <button type="button" class="btn-link" id="switch-user" hidden>Not you? Clock in as someone else</button>
+                    </form>
+                </div>
+            </section>
 
-    <!-- Main Content (existing) -->
-    <div class="container" id="main-container" style="display: none;">
-        <div class="mdr-console">
-            <div class="header">
-                <div class="location-info">
-                    <div class="progress-bar-container">
-                        <div class="progress-bar" id="main-progress"></div>
-                        <span class="location-name" id="location-name">Cold Harbor</span>
-                        <span class="completion-percentage" id="completion-percentage">67% Complete</span>
+            <!-- Welcome message -->
+            <section class="screen welcome-screen" id="welcome-screen" hidden>
+                <div class="welcome-message"><span class="typing-text" id="typing-text"></span><span class="cursor" aria-hidden="true"></span></div>
+                <button type="button" class="btn btn-ghost" id="welcome-skip">Skip</button>
+            </section>
+
+            <!-- The MDR terminal -->
+            <section class="screen terminal" id="terminal" hidden>
+                <header class="mdr-header">
+                    <div class="header-bar">
+                        <span class="file-name" id="file-name">Dranesville</span>
+                        <span class="header-track"><span class="header-fill" id="header-fill"></span></span>
+                        <span class="file-percent"><span id="file-percent">0%</span><span class="complete-word"> Complete</span></span>
                     </div>
+                    <div class="header-logo">
+                        <div class="logo-backing"></div>
+                        <div class="logo-glow"><div class="lumon-logo" role="img" aria-label="Lumon"></div></div>
+                    </div>
+                </header>
+                <div class="rule rule-double"></div>
+
+                <div class="grid-viewport" id="grid-viewport">
+                    <canvas id="grid-canvas" aria-label="Number grid. Find the scary numbers and refine them into the bins."></canvas>
+                    <div class="zoom-indicator" id="zoom-indicator" hidden>Zoom 100%</div>
+                    <div class="toast" id="toast" role="status" aria-live="polite"></div>
                 </div>
-                <div class="logo-container">
-                    <img src="public/images/Severance-Lumon-Logo-removebg-preview.png" alt="LUMON" class="lumon-logo-img">
+
+                <div class="rule rule-double"></div>
+                <section class="bins" id="bins" aria-label="Bins"></section>
+                <div class="rule"></div>
+
+                <footer class="mdr-footer">
+                    <button type="button" class="footer-btn" id="menu-button" aria-haspopup="dialog" title="Menu (M)">Menu</button>
+                    <span class="hex-values" aria-hidden="true"><span id="hex-x">0x000000</span> : <span id="hex-y">0x000000</span></span>
+                    <button type="button" class="footer-btn" id="sound-button" aria-pressed="true" title="Sound">Sound On</button>
+                </footer>
+            </section>
+
+            <!-- Menu -->
+            <div class="overlay" id="menu-overlay" hidden data-dismissable="true">
+                <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+                    <h2 id="menu-title">Macrodata Refinement</h2>
+                    <p class="panel-sub" id="menu-refiner">Refiner</p>
+                    <dl class="menu-stats">
+                        <div><dt>Current file</dt><dd id="menu-file">Dranesville</dd></div>
+                        <div><dt>Quarterly quota</dt><dd id="menu-quota">0 of 12 files</dd></div>
+                        <div><dt>Perks</dt><dd id="menu-perks">None yet</dd></div>
+                    </dl>
+                    <div class="menu-row">
+                        <span class="menu-label" id="difficulty-label">Difficulty</span>
+                        <div class="segmented" role="radiogroup" aria-labelledby="difficulty-label">
+                            <button type="button" role="radio" data-difficulty="orientation">Orientation</button>
+                            <button type="button" role="radio" data-difficulty="standard">Standard</button>
+                            <button type="button" role="radio" data-difficulty="senior">Senior Refiner</button>
+                        </div>
+                        <p class="menu-note" id="difficulty-note"></p>
+                    </div>
+                    <div class="menu-actions">
+                        <button type="button" class="btn btn-primary" data-action="resume" data-autofocus>Resume</button>
+                        <button type="button" class="btn" data-action="help">How to refine</button>
+                        <button type="button" class="btn" data-action="new-file">New file</button>
+                        <button type="button" class="btn" data-action="sound" id="menu-sound">Sound: On</button>
+                        <button type="button" class="btn btn-danger" data-action="clock-out">Clock out</button>
+                    </div>
+                    <div class="menu-debug" id="menu-debug" hidden>
+                        <p class="menu-label">Debug</p>
+                        <div class="menu-actions">
+                            <button type="button" class="btn" data-action="debug-reveal">Reveal clusters</button>
+                            <button type="button" class="btn" data-action="debug-finish">Leave one cluster</button>
+                            <button type="button" class="btn" data-action="debug-finale">Jump to Cold Harbor</button>
+                        </div>
+                    </div>
                 </div>
             </div>
-            
-            <div class="number-grid-wrapper">
-                <div class="number-grid" id="number-grid">
-                    <!-- Numbers will be generated by JavaScript -->
+
+            <!-- Help -->
+            <div class="overlay" id="help-overlay" hidden data-dismissable="true">
+                <div class="panel panel-wide" role="dialog" aria-modal="true" aria-labelledby="help-title">
+                    <h2 id="help-title">How to refine</h2>
+                    <p>Somewhere in every file are numbers that feel wrong. They are scary. Find them, box them, and refine them into the bins.</p>
+                    <h3>The Four Tempers</h3>
+                    <ul class="temper-list">
+                        <li class="temper-WO"><b class="temper-label">WO</b> Woe <span>sinks and sags</span></li>
+                        <li class="temper-FC"><b class="temper-label">FC</b> Frolic <span>skips and hops</span></li>
+                        <li class="temper-DR"><b class="temper-label">DR</b> Dread <span>trembles</span></li>
+                        <li class="temper-MA"><b class="temper-label">MA</b> Malice <span>lashes out sideways</span></li>
+                    </ul>
+                    <h3>Refining</h3>
+                    <ul>
+                        <li><span class="only-pointer">Drag a box around a group.</span><span class="only-touch">Press and hold, then drag to box a group.</span> Click or tap a number to add or remove it.</li>
+                        <li>Click a bin<span class="only-pointer"> (or press 1–5)</span> to deposit your selection.</li>
+                        <li>Each bin wants its own hidden mix of tempers. When a temper is full, extra numbers bounce back, so try another bin.</li>
+                        <li>A batch with too many ordinary numbers is rejected.</li>
+                    </ul>
+                    <h3>Moving around</h3>
+                    <ul>
+                        <li class="only-pointer">Scroll to pan. Ctrl + scroll, or pinch on a trackpad, to zoom. Arrow keys or WASD pan too, and so does dragging with Space held.</li>
+                        <li class="only-touch">Drag to pan. Pinch to zoom.</li>
+                        <li class="only-pointer">Esc clears your selection. + and − zoom, 0 resets. M opens the menu, ? opens this guide.</li>
+                    </ul>
+                    <button type="button" class="btn btn-primary" data-action="close" data-autofocus>Return to work</button>
                 </div>
-                <div class="zoom-indicator hidden" id="zoom-indicator">Zoom: 100%</div>
             </div>
-            
-            <div class="bins-container">
-                <div class="bin">
-                    <div class="bin-label-container">
-                        <div class="bin-label">01</div>
-                    </div>
-                    <div class="bin-progress-container">
-                        <div class="bin-progress" id="bin-1-progress"></div>
-                        <div class="bin-percentage" id="bin-1-percentage">27%</div>
-                    </div>
-                </div>
-                <div class="bin">
-                    <div class="bin-label-container">
-                        <div class="bin-label">02</div>
-                    </div>
-                    <div class="bin-progress-container">
-                        <div class="bin-progress" id="bin-2-progress"></div>
-                        <div class="bin-percentage" id="bin-2-percentage">75%</div>
-                    </div>
-                </div>
-                <div class="bin">
-                    <div class="bin-label-container">
-                        <div class="bin-label">03</div>
-                    </div>
-                    <div class="bin-progress-container">
-                        <div class="bin-progress" id="bin-3-progress"></div>
-                        <div class="bin-percentage" id="bin-3-percentage">59%</div>
-                    </div>
-                </div>
-                <div class="bin">
-                    <div class="bin-label-container">
-                        <div class="bin-label">04</div>
-                    </div>
-                    <div class="bin-progress-container">
-                        <div class="bin-progress" id="bin-4-progress"></div>
-                        <div class="bin-percentage" id="bin-4-percentage">42%</div>
-                    </div>
-                </div>
-                <div class="bin">
-                    <div class="bin-label-container">
-                        <div class="bin-label">05</div>
-                    </div>
-                    <div class="bin-progress-container">
-                        <div class="bin-progress" id="bin-5-progress"></div>
-                        <div class="bin-percentage" id="bin-5-percentage">78%</div>
+
+            <!-- Confirm dialog (replaces the browser's confirm()) -->
+            <div class="overlay" id="dialog-overlay" hidden data-dismissable="true">
+                <div class="panel panel-small" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-body">
+                    <h2 id="dialog-title">Are you sure?</h2>
+                    <p id="dialog-body"></p>
+                    <div class="dialog-actions">
+                        <button type="button" class="btn" id="dialog-cancel">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="dialog-confirm">OK</button>
                     </div>
                 </div>
             </div>
-            
-            <div class="hex-values">
-                <span id="hex-value-1">0x137056</span> : <span id="hex-value-2">0x00822E</span>
+
+            <!-- File complete -->
+            <div class="overlay ending-overlay" id="ending-overlay" hidden data-dismissable="false" aria-live="polite">
+                <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+                <div class="ending-stage">
+                    <div class="logo-glow ending-logo"><div class="lumon-logo" role="img" aria-label="Lumon"></div></div>
+                    <p class="ending-presents" id="ending-presents"></p>
+                    <h2 class="ending-title" id="ending-title"></h2>
+                    <p class="ending-subtitle" id="ending-subtitle"></p>
+                    <div class="ending-report" id="ending-report" hidden></div>
+                    <div class="ending-actions" id="ending-actions" hidden>
+                        <button type="button" class="btn" id="ending-mde" hidden>Begin Music Dance Experience</button>
+                        <button type="button" class="btn btn-primary" id="ending-next">Begin next file</button>
+                    </div>
+                </div>
+                <div class="mde-stage" id="mde-stage" hidden>
+                    <p class="mde-title">Music Dance Experience</p>
+                    <div class="mde-floor" aria-hidden="true">
+                        <span class="temper-WO">4</span><span class="temper-FC">8</span><span class="temper-DR">1</span><span class="temper-MA">5</span><span class="temper-WO">2</span><span class="temper-FC">7</span>
+                    </div>
+                    <p class="mde-countdown" id="mde-countdown">0:15</p>
+                    <button type="button" class="btn" id="mde-end">End experience</button>
+                </div>
             </div>
-        </div>
-        <div class="controls">
-            <button id="new-file-btn">New File</button>
-            <div class="instructions">
-                <h3>Instructions:</h3>
-                <p>When you feel the numbers are scary, drag them to bin 1.</p>
-                <p>When you feel the numbers are sad, drag them to bin 2.</p>
-                <p>When you feel the numbers are happy, drag them to bin 3.</p>
-                <p>When you feel the numbers are dazzling, drag them to bin 4.</p>
-                <p>When you feel the numbers are frolicsome, drag them to bin 5.</p>
+
+            <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+            <div class="crt-effects" aria-hidden="true">
+                <div class="scanlines"></div>
+                <div class="roll"></div>
+                <div class="flicker"></div>
+                <div class="vignette"></div>
             </div>
-        </div>
+        </main>
     </div>
-    
-    <script src="src/js/script.js"></script>
 </body>
-</html> 
+</html>
