@@ -5,59 +5,69 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - Page Not Found</title>
     <style>
+        /* Absolute paths: this page is served for any missing URL, including nested ones. */
+        @font-face {
+            font-family: 'Nunito';
+            src: url('/public/fonts/nunito/nunito-latin-wght-normal.woff2') format('woff2');
+            font-weight: 200 1000;
+            font-display: swap;
+        }
+        * { box-sizing: border-box; }
         body {
-            background-color: #000;
-            color: #0ff;
-            font-family: monospace;
+            margin: 0;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            margin: 0;
-            padding: 20px;
+            gap: 14px;
+            padding: 24px;
             text-align: center;
+            background: radial-gradient(ellipse 110% 90% at 50% 45%, #06305e, #021b3a 58%, #01122a);
+            color: #9ff3ff;
+            font-family: 'Nunito', 'Arial Rounded MT Bold', system-ui, sans-serif;
+            font-weight: 700;
+            text-shadow: 0 0 4px rgba(110, 215, 255, 0.55);
         }
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
         }
-        p {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
+        .logo {
+            width: min(240px, 60vw);
+            aspect-ratio: 666 / 375;
+            filter: drop-shadow(0 0 3px rgba(110, 215, 255, 0.7));
         }
+        .logo div {
+            width: 100%;
+            height: 100%;
+            background: #9ff3ff;
+            -webkit-mask: url('/public/images/Severance-Lumon-Logo-removebg-preview.png') center / contain no-repeat;
+            mask: url('/public/images/Severance-Lumon-Logo-removebg-preview.png') center / contain no-repeat;
+        }
+        h1 { font-size: clamp(28px, 6vw, 44px); margin: 0; }
+        p { font-size: 18px; margin: 0; max-width: 520px; line-height: 1.5; }
         a {
-            color: #0cc;
+            margin-top: 12px;
+            padding: 12px 22px;
+            border: 2px solid #9ff3ff;
+            color: #9ff3ff;
             text-decoration: none;
-            border: 1px solid #0cc;
-            padding: 10px 20px;
-            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 800;
         }
-        a:hover {
-            background-color: #0cc;
-            color: #000;
-        }
-        .logo-container {
-            margin-bottom: 2rem;
-            width: 150px;
-            height: 80px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .lumon-logo-img {
-            height: 60px;
-            width: auto;
-        }
+        a:hover, a:focus-visible { background: #9ff3ff; color: #021b3a; text-shadow: none; }
     </style>
 </head>
 <body>
-    <div class="logo-container">
-        <img src="public/images/Severance-Lumon-Logo.jpg" alt="LUMON" class="lumon-logo-img">
-    </div>
+    <div class="logo"><div role="img" aria-label="Lumon"></div></div>
     <h1>404 - Page Not Found</h1>
     <p>The requested file has been deemed inappropriate for your department access level.</p>
     <p>Please return to your designated work area.</p>
     <a href="/">Return to MDR</a>
 </body>
-</html> 
+</html>
