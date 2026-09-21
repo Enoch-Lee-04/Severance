@@ -1,53 +1,105 @@
 # Severance MDR Task Simulator
 
-This project is a web-based simulator of the Macro Data Refinement (MDR) task from the Apple TV+ show "Severance." It recreates the retro computer interface that the MDR department employees use to categorize numbers based on how they "feel."
+A web-based simulator of the Macrodata Refinement (MDR) task from the Apple TV+ show "Severance." Somewhere in every file are numbers that feel wrong. Find them, box them, and refine them into the bins.
 
 ## Features
 
-- Authentic retro computer interface inspired by the show
-- Displays the official Lumon Industries logo from the show
-- Grid of random numbers to categorize
-- Five different "emotion" bins to sort numbers into
-- Click to select numbers or drag and drop them directly
-- Progress tracking for individual bins and overall completion
-- Random location names from the show
-- Hexadecimal values that update with each new file
-
-## How to Run
-
-1. Clone this repository
-2. Save the Lumon logo image to `public/images/lumon-logo.png` (see instructions in that directory)
-3. Install dependencies with `npm install`
-4. Start the server with `npm start`
-5. Open `http://localhost:3000` in your browser
-6. Start categorizing numbers!
+- A CRT-style MDR terminal: scanlines, phosphor glow, a striped progress header, the Lumon logo tinted to match the screen, and hex coordinates that change as you pan
+- Hidden "scary" clusters in every file, each belonging to one of the Four Tempers (WO Woe, FC Frolic, DR Dread, MA Malice)
+- Each temper has its own subtle movement, so you can learn to feel them
+- A magnifier that swells the numbers around your cursor or finger
+- Drag-to-box selection, and bins that open to show their four temper bars
+- Hidden scoring: only scary numbers count, and every bin wants its own secret mix of tempers
+- An ending sequence for each finished file, with a report, the quarterly quota and perks (and something special for Cold Harbor)
+- Progress, perks and settings saved in your browser, so you can pick up where you left off
+- Synthesized sound (no audio files) with a mute button
+- Works with a mouse, a trackpad or a touchscreen, on desktop and phones
 
 ## How to Play
 
-1. Look at the grid of numbers
-2. When you feel a number is "scary," drag it to bin 1
-3. When you feel a number is "sad," drag it to bin 2
-4. When you feel a number is "happy," drag it to bin 3
-5. When you feel a number is "dazzling," drag it to bin 4
-6. When you feel a number is "frolicsome," drag it to bin 5
-7. You can select multiple numbers by clicking on them, then drag them all to a bin
-8. The file is complete when all numbers have been categorized
+1. Look for numbers that move differently from the rest:
 
-## Technical Details
+   | Temper | Name   | Tell                  |
+   |--------|--------|-----------------------|
+   | WO     | Woe    | sinks and sags        |
+   | FC     | Frolic | skips and hops        |
+   | DR     | Dread  | trembles              |
+   | MA     | Malice | lashes out sideways   |
 
-- The interface uses CSS grid for the number display and flexbox for layout
-- Drag and drop functionality uses the HTML5 Drag and Drop API
-- Simple Node.js server to serve the web files
-- Responsive design that works on various screen sizes
+2. Select them: drag a box around the group (on a phone, press and hold, then drag). Click or tap single numbers to add or remove them.
+3. Deposit the selection by clicking a bin, or pressing 1–5.
+4. Each bin has a hidden target for each temper. When a temper's bar is full, extra numbers bounce back, so try another bin.
+5. A batch with too many ordinary numbers is rejected. A bin's percentage is the average of its four bars, and the file is complete when every bar is full.
+
+Press **?** in the game for the full guide and **M** for the menu (difficulty, sound, new file, clock out).
+
+### Controls
+
+| Action        | Mouse / trackpad                        | Touch                        | Keyboard     |
+|---------------|-----------------------------------------|------------------------------|--------------|
+| Magnify       | Hover                                   | Touch and move               |              |
+| Box select    | Drag                                    | Press and hold, then drag    |              |
+| Toggle number | Click                                   | Tap                          |              |
+| Pan           | Scroll, middle-drag, or Space + drag    | Drag                         | Arrows, WASD |
+| Zoom          | Ctrl + scroll, or pinch on a trackpad   | Pinch                        | + / − / 0    |
+| Deposit       | Click a bin                             | Tap a bin                    | 1–5          |
+| Clear         |                                         |                              | Esc          |
+
+### Difficulty
+
+- **Orientation**: obvious tells, loose batches accepted
+- **Standard**: subtle tells, at least 40% of a batch must be scary
+- **Senior Refiner**: faint tells, only precise batches accepted
+
+## How to Run
+
+The game uses JavaScript modules, so it needs to be served by a web server. Opening `index.html` directly from your file system won't work.
+
+1. Clone this repository
+2. Run `npm start` (uses `npx serve`) and open `http://localhost:3000`, or use VS Code's Live Server extension
+3. Start refining
+
+It's a static site, so it deploys to Vercel as-is.
+
+### Debug mode
+
+Add `?debug` to the URL (for example `http://localhost:3000/?debug`). The menu gains **Reveal clusters**, **Leave one cluster** (to test the ending quickly) and **Jump to Cold Harbor**, and `window.__mdr` is available in the console.
+
+## Project Structure
+
+```
+index.html            Screens and overlays
+404.html              Not-found page
+src/css/styles.css    All styling; colors are CSS variables in :root
+src/js/
+  script.js           Entry point: wires everything up and runs login → welcome → terminal
+  config.js           Tunable numbers: file order, cluster sizes, perks, difficulty
+  rng.js              Seeded randomness (mulberry32)
+  file.js             Builds a file from its name: digits, hidden clusters, bin quotas
+  game.js             Rules: selection, depositing, scoring, saving, switching files
+  grid.js             Canvas renderer, camera, magnifier and temper tells
+  input.js            Mouse, touch and keyboard handling (Pointer Events)
+  bins.js             The bins and their temper panels
+  ending.js           File-complete sequence, report, perks, Cold Harbor celebration
+  ui.js               Screens, menu/help overlays, dialogs, toasts, typing effect
+  audio.js            Synthesized sounds (Web Audio API)
+  fx.js               Flying numbers and confetti
+  storage.js          localStorage with fallbacks
+public/fonts/nunito/  Self-hosted Nunito font and its license
+public/images/        Lumon logo and reference screenshots
+```
+
+Every file is generated from its name, so "Cold Harbor" always has the same layout. Files are worked in order, with Cold Harbor last.
+
+## Credits
+
+- [Nunito](https://github.com/googlefonts/nunito) by the Nunito Project Authors, licensed under the SIL Open Font License 1.1 (see `public/fonts/nunito/OFL.txt`)
+- The interface is inspired by the MDR terminals in the show: the grid of numbers, file names like "Cold Harbor" and "Dranesville," the bins and their temper bars, and the Lumon logo
 
 ## Note
 
-This is a fan project inspired by the Apple TV+ show "Severance" and is not affiliated with Apple, Inc. or the show's creators.
-
-## Image References
-
-The interface design is inspired by scenes from the show featuring the MDR department's computer terminals, which display a grid of numbers, location names like "Cold Harbor" and "Dranesville," and the Lumon Industries logo.
+This is a fan project inspired by the Apple TV+ show "Severance" and is not affiliated with Apple Inc. or the show's creators.
 
 ---
 
-Please enjoy your simulated work experience. Praise Kier! 
+Please enjoy your simulated work experience. Praise Kier!
