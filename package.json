@@ -1,8 +1,7 @@
 {
+  "type": "module",
   "scripts": {
-    "start": "npx --yes serve ."
-  },
-  "dependencies": {
-    "@vercel/analytics": "^1.5.0"
+    "start": "npx --yes serve .",
+    "test": "node --test"
   }
 }

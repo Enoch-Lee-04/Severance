@@ -4,10 +4,10 @@
 export const TEMPERS = ['WO', 'FC', 'DR', 'MA'];
 
 export const TEMPER_INFO = {
-    WO: { name: 'Woe', motion: 'sinks and sags' },
-    FC: { name: 'Frolic', motion: 'skips and hops' },
-    DR: { name: 'Dread', motion: 'trembles' },
-    MA: { name: 'Malice', motion: 'lashes out sideways' },
+    WO: { name: 'Woe' },
+    FC: { name: 'Frolic' },
+    DR: { name: 'Dread' },
+    MA: { name: 'Malice' },
 };
 
 export const BIN_COUNT = 5;

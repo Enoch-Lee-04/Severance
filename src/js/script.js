@@ -44,7 +44,7 @@ const ending = new Ending({
     colors: ['--fg', '--wo', '--fc', '--dr', '--ma', '--white'].map(cssVar),
 });
 game = new Game({
-    view, bins, ui, sound, ending, settings, profile, debug,
+    view, bins, ui, sound, ending, settings, profile,
     header: { name: $('file-name'), percent: $('file-percent'), fill: $('header-fill') },
 });
 game.onFileChange = updateHex;
@@ -64,6 +64,8 @@ function refreshActive() {
     game.active = onTerminal && !ui.overlay;
     view.paused = !onTerminal || ui.overlay?.id === 'ending-overlay';
     if (!game.active) view.clearPointer();
+    // An overlay covers the screens, so the keyboard must not reach them either.
+    for (const el of Object.values(ui.screens)) el.inert = !!ui.overlay;
 }
 
 // The hex readout in the footer follows the camera as you pan.
@@ -141,13 +143,8 @@ $('switch-user').addEventListener('click', async () => {
         confirmText: 'Clear and continue',
         danger: true,
     });
-    if (ok) clockOut();
+    if (ok) game.clockOut();
 });
-
-function clockOut() {
-    store.clearAll();
-    location.reload();
-}
 
 // ----- welcome message -----
 
@@ -238,7 +235,7 @@ $('menu-overlay').addEventListener('click', async e => {
                 cancelText: 'Stay',
                 danger: true,
             });
-            if (ok) clockOut();
+            if (ok) game.clockOut();
             break;
         }
         case 'debug-reveal':

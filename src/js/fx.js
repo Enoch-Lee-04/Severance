@@ -11,7 +11,7 @@ const easeInOut = t => (t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
 // Animates one digit along a curved path from `from` to `to` (client coords).
 // Resolves when it lands. The path is sampled into keyframes so the arc stays smooth.
 export function flyDigit({
-    text, from, to, fontSize, color,
+    text, from, to, fontSize,
     delay = 0, duration = 620, lift = 50,
     startScale = 1, endScale = 0.35, startOpacity = 1, endOpacity = 0.2,
 }) {
@@ -22,7 +22,6 @@ export function flyDigit({
     el.style.left = `${from.x}px`;
     el.style.top = `${from.y}px`;
     el.style.fontSize = `${fontSize}px`;
-    if (color) el.style.color = color;
     layer.appendChild(el);
 
     const cx = (from.x + to.x) / 2;

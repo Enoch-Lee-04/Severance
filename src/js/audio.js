@@ -10,9 +10,8 @@ export class Sound {
         this.master = null;
         this.noiseBuffer = null;
         this.muted = false;
-        this.hum = null;
+        this.hum = false;
         this.lastBlip = 0;
-        this.music = [];
     }
 
     unlock() {
@@ -44,15 +43,14 @@ export class Sound {
         out.gain.value = 0;
         out.gain.setTargetAtTime(1, this.ctx.currentTime, 1.2);
         out.connect(this.master);
-        const oscs = [[55, 0.018], [110, 0.01], [165, 0.004]].map(([freq, gain]) => {
+        for (const [freq, gain] of [[55, 0.018], [110, 0.01], [165, 0.004]]) {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.frequency.value = freq;
             g.gain.value = gain;
             osc.connect(g).connect(out);
             osc.start();
-            return osc;
-        });
+        }
         const air = this.ctx.createBufferSource();
         air.buffer = this.noiseBuffer;
         air.loop = true;
@@ -63,15 +61,7 @@ export class Sound {
         ag.gain.value = 0.012;
         air.connect(lp).connect(ag).connect(out);
         air.start();
-        this.hum = { out, nodes: [...oscs, air] };
-    }
-
-    stopHum() {
-        if (!this.hum) return;
-        const { out, nodes } = this.hum;
-        out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.3);
-        setTimeout(() => nodes.forEach(n => n.stop()), 1500);
-        this.hum = null;
+        this.hum = true;
     }
 
     tone({ freq, freqEnd, type = 'sine', dur = 0.15, gain = 0.08, attack = 0.005, when = 0, filter }) {
@@ -116,7 +106,6 @@ export class Sound {
         return src;
     }
 
-    click() { this.noise({ dur: 0.03, gain: 0.05, freq: 2600, q: 3 }); }
     typeClick() { this.noise({ dur: 0.018, gain: 0.018, freq: 3200, q: 4 }); }
 
     // Keep the hum from playing in a background tab.

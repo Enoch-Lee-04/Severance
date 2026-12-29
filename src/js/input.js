@@ -277,14 +277,4 @@ export function attachInput({ canvas, view, game, isActive }) {
             );
         }
     });
-
-    return {
-        cancel() {
-            pointers.clear();
-            keys.clear();
-            inertia = null;
-            view.clearPointer();
-            reset();
-        },
-    };
 }
