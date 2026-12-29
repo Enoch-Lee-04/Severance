@@ -76,12 +76,11 @@ export function createFile(name, cycle = 0) {
 
     const totals = zeroTempers();
     for (const cl of clusters) totals[cl.temper] += cl.cells.length;
-    const totalScary = TEMPERS.reduce((sum, t) => sum + totals[t], 0);
 
     return {
         name, cycle, seed, cols, rows,
         digits, phase, driftX, driftY, period,
-        clusterOf, clusters, totals, totalScary,
+        clusterOf, clusters, totals,
         quotas: makeQuotas(totals, rng),
     };
 }
@@ -180,9 +179,4 @@ export function zeroTempers() {
 // The ordinary number that fills a cell after its scary number is refined.
 export function refillDigit(file, index) {
     return Math.floor(hash2(file.seed, index) * 10);
-}
-
-export function temperOf(file, index) {
-    const id = file.clusterOf[index];
-    return id >= 0 ? file.clusters[id].temper : null;
 }

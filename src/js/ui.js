@@ -92,11 +92,6 @@ export class UI {
         this.toastTimer = setTimeout(() => el.classList.remove('show'), ms);
     }
 
-    hideToast() {
-        clearTimeout(this.toastTimer);
-        this.toastEl.classList.remove('show');
-    }
-
     showZoom(zoom) {
         const el = this.zoomEl;
         el.textContent = `Zoom ${Math.round(zoom * 100)}%`;

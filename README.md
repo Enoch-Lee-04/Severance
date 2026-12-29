@@ -86,7 +86,8 @@ src/js/
   fx.js               Flying numbers and confetti
   storage.js          localStorage with fallbacks
 public/fonts/nunito/  Self-hosted Nunito font and its license
-public/images/        Lumon logo and reference screenshots
+public/images/        Lumon logo
+test/game.test.js     Checks scoring, saving and that every file can be finished (npm test)
 ```
 
 Every file is generated from its name, so "Cold Harbor" always has the same layout. Files are worked in order, with Cold Harbor last.

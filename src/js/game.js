@@ -16,22 +16,23 @@ import * as store from './storage.js';
 const AUTOSAVE_MS = 8000;
 
 export class Game {
-    constructor({ view, bins, ui, sound, ending, header, settings, profile, debug }) {
-        Object.assign(this, { view, bins, ui, sound, ending, header, settings, profile, debug });
+    constructor({ view, bins, ui, sound, ending, header, settings, profile }) {
+        Object.assign(this, { view, bins, ui, sound, ending, header, settings, profile });
         this.session = null;
-        this.ending = ending;
         this.finishing = false;
         this.active = false;      // terminal on screen and no overlay open
+        this.saveId = store.load('save-id');    // the last change to the saves this tab knows of
         this.sinceSave = 0;
         this.rejectHints = 0;
         this.pendingFinish = false;
         this.loadProgress();
 
         view.tickers.add(dt => this.tick(dt));
-        const flush = () => this.save();
+        const flush = () => this.autosave();
         window.addEventListener('pagehide', flush);
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') flush();
+            else this.catchUp();
         });
     }
 
@@ -49,7 +50,7 @@ export class Game {
     }
 
     saveProgress() {
-        store.save('progress', this.progress);
+        if (store.save('progress', this.progress)) this.markChanged();
     }
 
     get fileName() {
@@ -78,11 +79,11 @@ export class Game {
 
     // ----- files -----
 
-    startFile({ fresh = false } = {}) {
+    startFile() {
         clearFx();
         const file = createFile(this.fileName, this.progress.cycle);
         const session = makeSession(file);
-        const saved = fresh ? null : store.load('file', null);
+        const saved = store.load('file', null);
         if (saved) restoreSession(session, saved);
         this.session = session;
         this.view.tell = this.difficulty.tell;
@@ -90,7 +91,6 @@ export class Game {
         this.bins.closeAll();
         this.bins.setHasSelection(false);
         this.renderAll();
-        this.save();
         this.onFileChange?.();
         // A file that was finished just before the page closed still gets its
         // ending, once the terminal is on screen.
@@ -109,7 +109,7 @@ export class Game {
         if (!s || s.complete) return;
         const refined = [];
         for (let i = 0; i < s.refined.length; i++) if (s.refined[i]) refined.push(i);
-        store.save('file', {
+        return store.save('file', {
             name: s.file.name,
             cycle: s.file.cycle,
             seed: s.file.seed,
@@ -118,7 +118,43 @@ export class Game {
             stats: s.stats,
             camera: { cx: this.view.cx, cy: this.view.cy, zoom: this.view.zoom },
         });
+    }
+
+    // Every change in progress gets a new id. That is how a tab can tell that
+    // another one has moved on. Autosaves keep the id: they only add time.
+    markChanged() {
+        const id = Math.random();
+        if (store.save('save-id', id)) this.saveId = id;
+    }
+
+    // With no id at all, storage is blocked or was wiped: just keep playing.
+    get upToDate() {
+        const id = store.load('save-id');
+        return id === null || id === this.saveId;
+    }
+
+    // Saves the time and camera, unless that would undo another tab's progress.
+    autosave() {
+        if (this.sinceSave && this.upToDate) this.save();
         this.sinceSave = 0;
+    }
+
+    // Called when the tab is shown again and before anything that changes the
+    // saves. If another tab has moved on, reloads to continue from there and
+    // returns true. Without a session, nothing is saved while the page reloads.
+    catchUp() {
+        if (!this.session) return true;
+        if (this.upToDate) return false;
+        this.session = null;
+        location.reload();
+        return true;
+    }
+
+    clockOut() {
+        this.session = null;
+        store.clearAll();
+        this.markChanged();
+        location.reload();
     }
 
     tick(dt) {
@@ -126,7 +162,7 @@ export class Game {
         if (!s || !this.canPlay() || document.visibilityState !== 'visible') return;
         s.stats.elapsedMs += dt;
         this.sinceSave += dt;
-        if (this.sinceSave > AUTOSAVE_MS) this.save();
+        if (this.sinceSave > AUTOSAVE_MS) this.autosave();
     }
 
     canPlay() {
@@ -202,7 +238,7 @@ export class Game {
     // ----- depositing -----
 
     deposit(b) {
-        if (!this.canPlay()) return;
+        if (!this.canPlay() || this.catchUp()) return;
         const s = this.session;
         const f = s.file;
         const batch = [...s.selection].filter(i => !s.hidden[i]);
@@ -252,7 +288,7 @@ export class Game {
             s.filled[b][f.clusters[f.clusterOf[i]].temper]++;
             s.stats.refined++;
         }
-        this.save();
+        if (this.save()) this.markChanged();
         const completes = this.isComplete();
         if (completes) s.complete = true;
 
@@ -339,7 +375,7 @@ export class Game {
     // ----- completing and switching files -----
 
     async finishFile() {
-        if (this.finishing) return;
+        if (this.finishing || this.catchUp()) return;
         this.finishing = true;
         const s = this.session;
         s.complete = true;
@@ -376,7 +412,7 @@ export class Game {
         });
 
         this.finishing = false;
-        this.startFile({ fresh: true });
+        if (!this.catchUp()) this.startFile();
     }
 
     async newFile() {
@@ -386,11 +422,12 @@ export class Game {
             confirmText: 'New file',
             cancelText: 'Keep working',
         });
-        if (!ok) return;
+        // A finished file is about to get its ending, so there is nothing to drop.
+        if (!ok || this.catchUp() || this.session.complete) return;
         this.advance();
         this.saveProgress();
         store.remove('file');
-        this.startFile({ fresh: true });
+        this.startFile();
         this.ui.toast(`Now refining ${this.session.file.name}`);
     }
 
@@ -427,7 +464,7 @@ export class Game {
         s.stats.deposited += auto;
         s.stats.depositedScary += auto;
         this.renderAll();
-        this.save();
+        if (this.save()) this.markChanged();
         this.view.centerOnCells(keep.cells);
         return keep.cells.filter(i => !s.refined[i]);
     }
@@ -438,7 +475,7 @@ export class Game {
         this.progress.index = index;
         this.saveProgress();
         store.remove('file');
-        this.startFile({ fresh: true });
+        this.startFile();
     }
 }
 
