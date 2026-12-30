@@ -3,14 +3,13 @@
 // Mouse:  hover = magnifier, drag = box select, click = toggle a number,
 //         wheel = pan, Ctrl+wheel (or trackpad pinch) = zoom,
 //         middle-drag or Space+drag = pan.
-// Touch:  the magnifier follows your finger, drag = pan (with momentum),
-//         press and hold then drag = box select, tap = toggle, pinch = zoom.
+// Touch:  drag = pan (with momentum), press and hold then drag = box select,
+//         tap = toggle, pinch = zoom. No magnifier.
 // Keys:   arrows/WASD pan, + - 0 zoom, 1-5 deposit, Esc clears the selection.
 
 const LONG_PRESS_MS = 380;
 const TOUCH_SLOP = 9;       // px a finger can wobble before a press becomes a pan
 const MOUSE_SLOP = 4;
-const TOUCH_LENS_OFFSET = -46;  // show the magnifier above the fingertip
 const KEY_PAN_SPEED = 0.75;     // px per ms
 
 const KEYMAP = {
@@ -41,7 +40,6 @@ export function attachInput({ canvas, view, game, isActive }) {
         const rect = canvas.getBoundingClientRect();
         return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
-    const lensAt = (p, type) => view.setPointer(p.x, p.y + (type === 'mouse' ? 0 : TOUCH_LENS_OFFSET));
 
     function reset() {
         clearTimeout(longTimer);
@@ -81,7 +79,7 @@ export function attachInput({ canvas, view, game, isActive }) {
         }
         // Touch or pen
         mode = 'press-touch';
-        lensAt(p, e.pointerType);
+        view.clearPointer();
         clearTimeout(longTimer);
         longTimer = setTimeout(() => {
             if (mode !== 'press-touch') return;
@@ -107,7 +105,7 @@ export function attachInput({ canvas, view, game, isActive }) {
             return;
         }
         if (!start) return;
-        lensAt(p, e.pointerType);
+        if (e.pointerType === 'mouse') view.setPointer(p.x, p.y);
         const dist = Math.hypot(p.x - start.x, p.y - start.y);
 
         if (mode === 'press-mouse' && dist > MOUSE_SLOP) mode = 'box';
@@ -162,7 +160,6 @@ export function attachInput({ canvas, view, game, isActive }) {
                 inertia = { ...velocity };
             }
         }
-        if (e.pointerType !== 'mouse') view.clearPointer();
         reset();
     }
 

@@ -1,5 +1,7 @@
 # Severance MDR Task Simulator
 
+**[Play it here](https://enochlee-severance.vercel.app)**
+
 A web-based simulator of the Macrodata Refinement (MDR) task from the Apple TV+ show "Severance." Somewhere in every file are numbers that feel wrong. Find them, box them, and refine them into the bins.
 
 ## Features
@@ -7,7 +9,7 @@ A web-based simulator of the Macrodata Refinement (MDR) task from the Apple TV+ 
 - A CRT-style MDR terminal: scanlines, phosphor glow, a striped progress header, the Lumon logo tinted to match the screen, and hex coordinates that change as you pan
 - Hidden "scary" clusters in every file, each belonging to one of the Four Tempers (WO Woe, FC Frolic, DR Dread, MA Malice)
 - Each temper has its own subtle movement, so you can learn to feel them
-- A magnifier that swells the numbers around your cursor or finger
+- A magnifier that swells the numbers around your mouse cursor
 - Drag-to-box selection, and bins that open to show their four temper bars
 - Hidden scoring: only scary numbers count, and every bin wants its own secret mix of tempers
 - An ending sequence for each finished file, with a report, the quarterly quota and perks (and something special for Cold Harbor)
@@ -37,7 +39,7 @@ Press **?** in the game for the full guide and **M** for the menu (difficulty, s
 
 | Action        | Mouse / trackpad                        | Touch                        | Keyboard     |
 |---------------|-----------------------------------------|------------------------------|--------------|
-| Magnify       | Hover                                   | Touch and move               |              |
+| Magnify       | Hover                                   | None (pinch to zoom instead) |              |
 | Box select    | Drag                                    | Press and hold, then drag    |              |
 | Toggle number | Click                                   | Tap                          |              |
 | Pan           | Scroll, middle-drag, or Space + drag    | Drag                         | Arrows, WASD |
