@@ -10,7 +10,7 @@ Entries #1 to #5 were reconstructed on 31 Dec 2026, mainly from git history.
 
 - **Last thing done:** Started this log (31 Dec 2026). The last code change removed the magnifier (enlarging nearby numbers) on touch. It is merged and deployed, but not checked on a phone.
 - **Next step:** No next feature has been decided. Play the live game on a phone to check the touch change.
-- **Waiting on you:** Decide whether to push the `project-log` branch, which holds `LOG.md` and `AGENTS.md`.
+- **Waiting on you:** Nothing.
 
 ## Tests at a glance
 
